@@ -679,19 +679,39 @@ function crearLectorTutoria(selector, velocidad, estado, ocupado) {
   return {hablar, detener};
 }
 
-</script></head>
+</script><style id="phonon-credits-style">.info-access-row{display:inline-flex;align-items:center;gap:.35rem;flex:none;max-width:100%}.info-access-row>.phonon-info-trigger{flex:none;min-width:2.15rem;padding:.3rem;border-radius:50%;aspect-ratio:1}.phonon-info-dialog{max-width:min(34rem,calc(100% - 2rem));max-height:85vh;overflow:auto;color:CanvasText;background:Canvas;border:1px solid currentColor;border-radius:1rem;padding:1.1rem}.phonon-info-dialog::backdrop{background:#0007}</style></head>
 <body class="bachillerato-preview" data-eso>
 <a class="skip" href="#presentacion">Ir a la diapositiva</a>
 <header class="mast">
  <div class="bar" aria-label="Lectura y accesibilidad">
   <div class="bar-audio">
-  <details class="bar-menu" id="info-menu">
+  
+  <button class="bar-action" id="listen" type="button"><span aria-hidden="true">▶</span> Escuchar</button>
+  <button class="bar-action" id="stop" type="button" disabled><span aria-hidden="true">■</span> Detener</button>
+  <details class="bar-menu" id="audio-menu">
+   <summary class="bar-action">Elegir voz y velocidad</summary>
+   <div class="bar-panel">
+    <label for="voice">Voz<select id="voice"><option value="">Automática</option><option value="piper">Piper Sharvard · Segunda voz</option><option value="device">Voz automática del dispositivo</option></select></label>
+    <label for="rate">Velocidad<select id="rate"><option value="1" selected>Normal</option><option value="1.25">Más rápido</option><option value="0.75">Más lento</option></select></label>
+    <div class="voice-download" id="voice-download" hidden>
+     <label for="voice-progress">Descarga de la voz <span id="voice-percent" aria-hidden="true"></span></label>
+     <progress id="voice-progress" max="100"></progress>
+    </div>
+    <p id="sharvard-state" role="status" hidden></p>
+    <p id="speech-note" hidden>La lectura en voz alta no está disponible en este navegador.</p>
+   </div>
+  </details>
+  </div>
+  <div class="bar-right">
+   <div class="info-access-row"><details class="bar-menu" id="info-menu">
    <summary class="bar-action" aria-label="Información sobre la tutoría">i</summary>
    <section class="bar-panel" aria-labelledby="info-title">
     <header>
      <p class="info-session">Tutoría 2 de 4</p>
      <h2 id="info-title">Inundaciones y riesgos en la costa</h2>
     </header>
+<section class="phonon-credits" aria-label="Voces y licencias"><h3>Voces y licencias</h3><p><a href="https://huggingface.co/gradium/phonon-40m-es">Phonon 40M Español</a> de Gradium · versión Q8 · <a href="https://creativecommons.org/licenses/by-nc/4.0/deed.es">CC BY-NC 4.0</a> (uso no comercial).</p><p><a href="https://huggingface.co/gradium/phonon-voices">Catálogo de voces de Gradium</a> · <a href="https://www.apache.org/licenses/LICENSE-2.0">Apache 2.0</a>.</p></section>
+
     <div class="info-block">
      <h3>¿Por qué hacemos esta formación?</h3>
      <p>El Plan estatal de formación ante emergencias de protección civil establece una formación obligatoria en los centros educativos no universitarios. Su finalidad es que el alumnado aprenda a reconocer situaciones de peligro, interpretar los avisos oficiales y tomar decisiones para protegerse.</p>
@@ -722,25 +742,7 @@ function crearLectorTutoria(selector, velocidad, estado, ocupado) {
      </ol>
     </div>
    </section>
-  </details>
-  <button class="bar-action" id="listen" type="button"><span aria-hidden="true">▶</span> Escuchar</button>
-  <button class="bar-action" id="stop" type="button" disabled><span aria-hidden="true">■</span> Detener</button>
-  <details class="bar-menu" id="audio-menu">
-   <summary class="bar-action">Elegir voz y velocidad</summary>
-   <div class="bar-panel">
-    <label for="voice">Voz<select id="voice"><option value="">Automática</option><option value="piper">Piper Sharvard · Segunda voz</option><option value="device">Voz automática del dispositivo</option></select></label>
-    <label for="rate">Velocidad<select id="rate"><option value="1" selected>Normal</option><option value="1.25">Más rápido</option><option value="0.75">Más lento</option></select></label>
-    <div class="voice-download" id="voice-download" hidden>
-     <label for="voice-progress">Descarga de la voz <span id="voice-percent" aria-hidden="true"></span></label>
-     <progress id="voice-progress" max="100"></progress>
-    </div>
-    <p id="sharvard-state" role="status" hidden></p>
-    <p id="speech-note" hidden>La lectura en voz alta no está disponible en este navegador.</p>
-   </div>
-  </details>
-  </div>
-  <div class="bar-right">
-   <details class="bar-menu" id="access-menu">
+  </details><details class="bar-menu" id="access-menu">
     <summary class="bar-action">Accesibilidad</summary>
     <div class="bar-panel">
      <div class="size-controls" role="group" aria-label="Tamaño de letra">
@@ -752,7 +754,7 @@ function crearLectorTutoria(selector, velocidad, estado, ocupado) {
      <label for="contrast">Contraste<select id="contrast"><option value="original">Presentación original</option><option value="dark">Blanco sobre negro</option><option value="light">Negro sobre blanco</option></select></label>
      <button id="reset" type="button">Restablecer diseño</button>
     </div>
-   </details>
+   </details></div>
   </div>
   <span id="speech-status" class="sr" role="status"></span>
  </div>
