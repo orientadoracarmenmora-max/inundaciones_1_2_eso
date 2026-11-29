@@ -692,7 +692,7 @@ function crearLectorTutoria(selector, velocidad, estado, ocupado) {
     const seleccion = selector.value;
     const disponibles = {google, device, piper:piper ? 'piper' : null};
     const orden = seleccion
-      ? [Object.hasOwn(disponibles, seleccion) ? disponibles[seleccion] : otras.find(voz => voz.voiceURI === seleccion)]
+      ? [Object.prototype.hasOwnProperty.call(disponibles, seleccion) ? disponibles[seleccion] : otras.find(voz => voz.voiceURI === seleccion)]
       : [chrome && google, device, disponibles.piper];
     const candidatas = seleccion.startsWith('phonon:') ? [device].filter(Boolean) : orden.filter(Boolean);
     let indice = 0;
@@ -971,7 +971,7 @@ function crearLectorTutoria(selector, velocidad, estado, ocupado) {
   <span id="speech-status" class="sr" role="status"></span>
  </div>
 </header>
-<noscript><p>Activa JavaScript para usar la navegación y la lectura en voz alta. Las diapositivas se muestran seguidas.</p></noscript>
+<noscript><p>Activa JavaScript para pasar de diapositiva y usar la lectura en voz alta.</p></noscript>
 <main id="presentacion" tabindex="-1">
 
  <section class="slide media cover" aria-labelledby="titulo-0" data-section="Inicio">
@@ -988,7 +988,7 @@ function crearLectorTutoria(selector, velocidad, estado, ocupado) {
   <p class="slide-credit">Carmen Martínez Mora 2026</p>
  </section>
 
- <section class="slide" aria-labelledby="titulo-indice" data-section="Inicio">
+ <section class="slide" hidden aria-labelledby="titulo-indice" data-section="Inicio">
   <div class="layout"><div>
    <p class="eyebrow">02</p>
    <h2 id="titulo-indice" tabindex="-1">Índice</h2>
@@ -1010,7 +1010,7 @@ function crearLectorTutoria(selector, velocidad, estado, ocupado) {
   </div></div>
  </section>
 
- <section class="slide" aria-labelledby="titulo-1" data-section="Inundaciones y mapas">
+ <section class="slide" hidden aria-labelledby="titulo-1" data-section="Inundaciones y mapas">
   <div class="layout">
    <div>
     <p class="eyebrow">03</p>
@@ -1047,7 +1047,7 @@ function crearLectorTutoria(selector, velocidad, estado, ocupado) {
   <p class="slide-credit">Carmen Martínez Mora 2026</p>
  </section>
 
- <section class="slide media" aria-labelledby="titulo-3" data-section="De la lluvia a la crecida">
+ <section class="slide media" hidden aria-labelledby="titulo-3" data-section="De la lluvia a la crecida">
   <div class="layout">
    <div>
     <p class="eyebrow">04</p>
@@ -1061,7 +1061,7 @@ function crearLectorTutoria(selector, velocidad, estado, ocupado) {
   <p class="slide-credit">Carmen Martínez Mora 2026</p>
  </section>
 
- <section class="slide" aria-labelledby="titulo-6" data-section="De la lluvia a la crecida">
+ <section class="slide" hidden aria-labelledby="titulo-6" data-section="De la lluvia a la crecida">
   <div class="layout">
    <div>
     <p class="eyebrow">05</p>
@@ -1163,7 +1163,7 @@ function crearLectorTutoria(selector, velocidad, estado, ocupado) {
   <p class="slide-credit">Carmen Martínez Mora 2026</p>
  </section>
 
- <section class="slide" aria-labelledby="titulo-2" data-section="Inundaciones y mapas">
+ <section class="slide" hidden aria-labelledby="titulo-2" data-section="Inundaciones y mapas">
   <div class="layout">
    <div>
     <p class="eyebrow">06 · Mapa del SNCZI</p>
@@ -1357,7 +1357,7 @@ async function synthesize({ text, speed, id, modelKey }) {
   <p class="slide-credit">Carmen Martínez Mora 2026</p>
  </section>
 
- <section class="slide" aria-labelledby="titulo-7" data-section="Avisos y autoprotección">
+ <section class="slide" hidden aria-labelledby="titulo-7" data-section="Avisos y autoprotección">
   <div class="layout">
    <div>
     <p class="eyebrow">07</p>
@@ -1412,7 +1412,7 @@ async function synthesize({ text, speed, id, modelKey }) {
   <p class="slide-credit">Carmen Martínez Mora 2026</p>
  </section>
 
- <section class="slide" aria-labelledby="titulo-avisos" data-section="Avisos y autoprotección">
+ <section class="slide" hidden aria-labelledby="titulo-avisos" data-section="Avisos y autoprotección">
   <div class="layout">
    <div>
     <p class="eyebrow">08</p>
@@ -1436,7 +1436,7 @@ async function synthesize({ text, speed, id, modelKey }) {
   <p class="slide-credit">Carmen Martínez Mora 2026</p>
  </section>
 
- <section class="slide" aria-labelledby="titulo-avisos-localidad" data-section="Avisos y autoprotección">
+ <section class="slide" hidden aria-labelledby="titulo-avisos-localidad" data-section="Avisos y autoprotección">
   <div class="layout"><div>
    <p class="eyebrow">09</p>
    <h2 id="titulo-avisos-localidad" tabindex="-1">¿Qué zonas tienen aviso?</h2>
@@ -1462,7 +1462,7 @@ async function synthesize({ text, speed, id, modelKey }) {
  })();
  </script>
 
- <section class="slide media" aria-labelledby="titulo-8" data-section="Fenómenos costeros">
+ <section class="slide media" hidden aria-labelledby="titulo-8" data-section="Fenómenos costeros">
   <div class="layout">
    <div>
     <p class="eyebrow">10</p>
@@ -1484,7 +1484,7 @@ async function synthesize({ text, speed, id, modelKey }) {
   <p class="slide-credit">Carmen Martínez Mora 2026</p>
  </section>
 
- <section class="slide" aria-labelledby="titulo-9" data-section="Fenómenos costeros">
+ <section class="slide" hidden aria-labelledby="titulo-9" data-section="Fenómenos costeros">
   <div class="layout">
    <div>
     <p class="eyebrow">11</p>
@@ -1584,7 +1584,7 @@ async function synthesize({ text, speed, id, modelKey }) {
   <p class="slide-credit">Carmen Martínez Mora 2026</p>
  </section>
 
- <section class="slide" aria-labelledby="titulo-10" data-section="Fenómenos costeros">
+ <section class="slide" hidden aria-labelledby="titulo-10" data-section="Fenómenos costeros">
   <div class="layout">
    <div>
     <p class="eyebrow">12</p>
@@ -1624,7 +1624,7 @@ async function synthesize({ text, speed, id, modelKey }) {
   <p class="slide-credit">Carmen Martínez Mora 2026</p>
  </section>
 
- <section class="slide" aria-labelledby="titulo-ruleta" data-section="Repaso">
+ <section class="slide" hidden aria-labelledby="titulo-ruleta" data-section="Repaso">
   <div class="layout"><div>
    <h2 id="titulo-ruleta" tabindex="-1">Ruleta de repaso</h2>
    <p class="wheel-instructions">En equipo, comentad y elegid una opción.</p>
@@ -4098,7 +4098,7 @@ input[type=&quot;text&quot;] { width: 100%; }
   </div></div>
  </section>
 
- <section class="slide lesson-ending" aria-labelledby="titulo-11" data-section="Cierre">
+ <section class="slide lesson-ending" hidden aria-labelledby="titulo-11" data-section="Cierre">
   <div class="layout">
    <div>
     <p class="eyebrow">13</p>
@@ -4344,6 +4344,7 @@ jump?.addEventListener('change', () => {
   show(Number(jump.value), true);
 });
 homeIndex?.addEventListener('click', () => show(1, true));
+show(0);
 document.addEventListener('keydown', event => {
   if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey || event.defaultPrevented) return;
   if (event.key === 'Escape') {
@@ -4356,7 +4357,7 @@ document.addEventListener('keydown', event => {
   }
   if (event.target.closest('input, select, textarea, [contenteditable], .map-viewport, #valencian-coast-map')) return;
   const targets = {ArrowLeft: current - 1, ArrowRight: current + 1, Home: 0, End: slides.length - 1};
-  if (!Object.hasOwn(targets, event.key)) return;
+  if (!Object.prototype.hasOwnProperty.call(targets, event.key)) return;
   event.preventDefault();
   show(targets[event.key], true);
 });
@@ -4409,7 +4410,7 @@ function setFontSize(value) {
   root.style.fontSize = value + '%';
   size.value = value + ' %';
   sizeDown.disabled = value === fontSizes[0];
-  sizeUp.disabled = value === fontSizes.at(-1);
+  sizeUp.disabled = value === fontSizes[fontSizes.length - 1];
 }
 function applyAppearance() {
   root.dataset.font = font.value;
@@ -4579,7 +4580,6 @@ window.addEventListener('afterprint', () => {
   printDetails.forEach(detail => { detail.open = false; });
   printDetails.clear();
 });
-show(0);
 </script>
 <script>
 (() => {
