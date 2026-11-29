@@ -552,7 +552,7 @@ function createPhononReader({progress, report}) {
     return modelPromise;
   }
 
-  async function play(text, voice, speed, signal) {
+  async function play(text, voice, speed, signal, recibirAudio) {
     const Audio = window.AudioContext || window.webkitAudioContext;
     const audio = new Audio();
     const close = () => { if (audio.state !== 'closed') void audio.close().catch(() => {}); };
@@ -561,7 +561,9 @@ function createPhononReader({progress, report}) {
     const onAbort = () => { close(); resolveAbort(); };
     signal.addEventListener('abort', onAbort, {once: true});
     try {
-      const [model] = await Promise.all([preload(), audio.resume()]);
+      const listo = audio.resume();
+      recibirAudio(audio);
+      const [model] = await Promise.all([preload(), listo]);
       if (signal.aborted) return;
       const stream = model.stream(text, {voice, signal});
       void stream.done.catch(() => {});
@@ -610,6 +612,29 @@ function crearLectorTutoria(selector, velocidad, estado, ocupado) {
   try { elegida = localStorage.getItem(clave) || ''; } catch {}
   let worker, audio, source, temporizador, solicitud = 0;
   let activado = false;
+  let enPausa = false;
+  let audioActivo;
+  let continuarFrase;
+
+  function actualizarPausa(contexto) {
+    const cambio = enPausa ? contexto.suspend() : contexto.resume();
+    void cambio.catch(() => {});
+  }
+
+  function alternarPausa() {
+    enPausa = !enPausa;
+    if (audioActivo) actualizarPausa(audioActivo);
+    if (activado) {
+      if (enPausa) synth.pause();
+      else synth.resume();
+    }
+    if (!enPausa && continuarFrase) {
+      const continuar = continuarFrase;
+      continuarFrase = null;
+      continuar();
+    }
+    return enPausa;
+  }
 
   function voces() {
     const lista = synth?.getVoices().filter(item => /^es[-_]ES$/i.test(item.lang)) || [];
@@ -640,8 +665,14 @@ function crearLectorTutoria(selector, velocidad, estado, ocupado) {
     speechJob?.abort();
     speechJob = null;
     clearTimeout(temporizador);
-    if (activado) synth?.cancel();
+    if (activado) {
+      synth.cancel();
+      if (enPausa) synth.resume();
+    }
     activado = false;
+    enPausa = false;
+    audioActivo = null;
+    continuarFrase = null;
     if (source) {
       source.onended = null;
       source.stop();
@@ -667,8 +698,7 @@ function crearLectorTutoria(selector, velocidad, estado, ocupado) {
     let indice = 0;
 
     function finalizar(mensaje) {
-      clearTimeout(temporizador);
-      ocupado(false);
+      detener();
       estado(mensaje);
     }
 
@@ -687,6 +717,7 @@ function crearLectorTutoria(selector, velocidad, estado, ocupado) {
       function siguiente() {
         if (turno !== solicitud) return;
         if (indice === cola.length) { finalizar(''); return; }
+        if (enPausa) { continuarFrase = siguiente; return; }
         const parte = cola[indice];
         const frase = new SpeechSynthesisUtterance(parte.text);
         frase.voice = voz;
@@ -718,6 +749,8 @@ function crearLectorTutoria(selector, velocidad, estado, ocupado) {
       try {
         audio ||= new Audio();
         const ready = audio.resume();
+        audioActivo = audio;
+        if (enPausa) actualizarPausa(audio);
         ready.catch(fallo);
         if (!worker) {
           const url = URL.createObjectURL(new Blob([FUENTE_PIPER], {type:'text/javascript'}));
@@ -761,9 +794,16 @@ function crearLectorTutoria(selector, velocidad, estado, ocupado) {
       speechJob = job;
       estado('');
       const texto = cola.map(parte => parte.text.replace(/([\p{L}\p{N}])$/u, '$1.')).join(' ');
-      void phonon.play(texto, seleccion.slice(7), rate, job.signal)
+      void phonon.play(texto, seleccion.slice(7), rate, job.signal, contexto => {
+        audioActivo = contexto;
+        if (enPausa) actualizarPausa(contexto);
+      })
         .then(() => { if (turno === solicitud) finalizar(''); })
-        .catch(() => { if (turno === solicitud) probar(); });
+        .catch(() => {
+          if (turno !== solicitud) return;
+          audioActivo = null;
+          probar();
+        });
       return;
     }
     probar();
@@ -779,7 +819,7 @@ function crearLectorTutoria(selector, velocidad, estado, ocupado) {
   setTimeout(() => {
     if (selector.value.startsWith('phonon:')) void phonon.preload().catch(()=>{});
   }, 500);
-  return {hablar, detener};
+  return {hablar, detener, alternarPausa};
 }
 
 </script><style id="phonon-credits-style">.info-access-row{display:inline-flex;align-items:center;gap:.35rem;flex:none;max-width:100%}.info-access-row>.phonon-info-trigger{flex:none;min-width:2.15rem;padding:.3rem;border-radius:50%;aspect-ratio:1}.phonon-info-dialog{max-width:min(34rem,calc(100% - 2rem));max-height:85vh;overflow:auto;color:CanvasText;background:Canvas;border:1px solid currentColor;border-radius:1rem;padding:1.1rem}.phonon-info-dialog::backdrop{background:#0007}</style></head>
@@ -793,11 +833,48 @@ function crearLectorTutoria(selector, velocidad, estado, ocupado) {
 }
 .info-access-row .info-small>span{width:100%;height:100%;font-size:.95rem}
 </style>
+<style>
+@media screen {
+  .mast .bar {
+    display: grid;
+    width: min(100% - 12px, 82rem);
+    grid-template-columns: 44px minmax(0, 1fr) 44px;
+    gap: .25rem;
+  }
+  #info-menu { grid-area: 1 / 1; }
+  .mast .bar-audio { grid-area: 1 / 2; justify-content: center; flex-wrap: nowrap; gap: .25rem; }
+  #access-menu { grid-area: 1 / 3; }
+  #access-menu > summary {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    min-height: 44px;
+    padding: 0;
+    border: 1px solid var(--line);
+    border-radius: 50%;
+  }
+  #access-menu > summary::before { content: none; }
+  #access-menu > .bar-panel { left: auto; right: 0; width: min(23rem, calc(100vw - 12px)); }
+  #audio-menu > .bar-panel { position: static; width: 100%; padding: .5rem 0; border: 0; box-shadow: none; }
+  .mast .bar-audio .bar-action {
+    justify-content: center;
+    min-height: 38px;
+    min-width: 38px;
+    padding: .2rem .55rem;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    font-size: .85rem;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .mast .bar-audio button:disabled { opacity: .5; }
+}
+</style>
 <body class="bachillerato-preview" data-eso>
 <a class="skip" href="#presentacion">Ir a la diapositiva</a>
 <header class="mast">
- <div class="bar" aria-label="Lectura y accesibilidad"><div class="info-access-row"><details class="bar-menu" id="info-menu">
-   <summary class="info-small bar-action" aria-label="Información sobre la tutoría">i</summary>
+ <div class="bar" aria-label="Lectura y accesibilidad"><details class="bar-menu" id="info-menu">
+   <summary class="info-small bar-action" aria-label="Información sobre la tutoría">ⓘ</summary>
    <section class="bar-panel" aria-labelledby="info-title">
     <header>
      <p class="info-session">Tutoría 2 de 4</p>
@@ -835,8 +912,14 @@ function crearLectorTutoria(selector, velocidad, estado, ocupado) {
      </ol>
     </div>
    <section id="licencias-documento" aria-label="Licencias del material"><p>Material didáctico original de Carmen Martínez Mora · <a rel="license" href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.es">CC BY-NC-ND 4.0</a>.</p><section class="phonon-credits" aria-label="Voces y licencias"><p>Voces y licencias: <a href="https://huggingface.co/gradium/phonon-40m-es">Phonon 40M Español</a> de Gradium · versión Q8 · <a href="https://creativecommons.org/licenses/by-nc/4.0/deed.es">CC BY-NC 4.0</a> (uso no comercial). · <a href="https://huggingface.co/gradium/phonon-voices">Catálogo de voces de Gradium</a> · <a href="https://www.apache.org/licenses/LICENSE-2.0">Apache 2.0</a>.</p></section></section></section>
-  </details><details class="bar-menu" id="access-menu">
-    <summary class="bar-action">Accesibilidad</summary>
+  </details>
+  <div class="bar-audio">
+  <button class="bar-action" id="listen" type="button"><span aria-hidden="true">▶</span> Escuchar</button>
+  <button class="bar-action" id="pause" type="button" aria-label="Pausar" title="Pausar" disabled><span aria-hidden="true">Ⅱ</span></button>
+  <button class="bar-action" id="stop" type="button" aria-label="Parar" title="Parar" disabled><span aria-hidden="true">■</span></button>
+  </div>
+  <details class="bar-menu" id="access-menu">
+    <summary class="bar-action" aria-label="Accesibilidad"><svg class="access-universal-icon" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10.5"/><circle cx="12" cy="6.5" r="1" fill="currentColor" stroke="none"/><path d="M7 10h10m-5 0v4m0 0-2.5 4m2.5-4 2.5 4"/></svg></summary>
     <div class="bar-panel">
      <div class="size-controls" role="group" aria-label="Tamaño de letra">
       <button id="size-down" type="button" aria-label="Reducir tamaño de letra">A−</button>
@@ -846,13 +929,7 @@ function crearLectorTutoria(selector, velocidad, estado, ocupado) {
      <label for="font">Tipo de letra<select id="font"><option value="original">Original</option><option value="arial">Arial</option><option value="verdana">Verdana</option></select></label>
      <label for="contrast">Contraste<select id="contrast"><option value="original">Presentación original</option><option value="dark">Blanco sobre negro</option><option value="light">Negro sobre blanco</option></select></label>
      <button id="reset" type="button">Restablecer diseño</button>
-    </div>
-   </details></div>
-  <div class="bar-audio">
-  
-  <button class="bar-action" id="listen" type="button"><span aria-hidden="true">▶</span> Escuchar</button>
-  <button class="bar-action" id="stop" type="button" disabled><span aria-hidden="true">■</span> Detener</button>
-  <details class="bar-menu" id="audio-menu">
+     <details class="bar-menu" id="audio-menu">
    <summary class="bar-action">Elegir voz y velocidad</summary>
    <div class="bar-panel">
     <label for="voice">Voz<select id="voice"><option value="">Automática</option><option value="piper">Piper Sharvard · Segunda voz</option><option value="device">Voz automática del dispositivo</option></select></label>
@@ -865,10 +942,8 @@ function crearLectorTutoria(selector, velocidad, estado, ocupado) {
     <p id="speech-note" hidden>La lectura en voz alta no está disponible en este navegador.</p>
    </div>
   </details>
-  </div>
-  <div class="bar-right">
-   
-  </div>
+    </div>
+   </details>
   <span id="speech-status" class="sr" role="status"></span>
  </div>
 </header>
@@ -4036,9 +4111,10 @@ const previous = byId('prev');
 const next = byId('next');
 const jump = byId('jump');
 const homeIndex = byId('home-index');
-const menus = [...document.querySelectorAll('.bar-menu')];
+const menus = [...document.querySelectorAll('.bar-menu')].filter(menu => menu.id !== 'audio-menu');
 const listen = byId('listen');
 const stop = byId('stop');
+const pause = byId('pause');
 const status = byId('speech-status');
 const voice = byId('voice');
 const rate = byId('rate');
@@ -4352,7 +4428,18 @@ byId('reset').addEventListener('click', () => {
   status.textContent = 'Ajustes restablecidos.';
 });
 
-lectorTutoria = crearLectorTutoria(voice, rate, message => status.textContent = message, reading => stop.disabled = !reading && !followSelections);
+function showPause(paused) {
+  const label = paused ? 'Reanudar' : 'Pausar';
+  pause.setAttribute('aria-label', label);
+  pause.title = label;
+  pause.firstElementChild.textContent = paused ? '▶' : 'Ⅱ';
+}
+lectorTutoria = crearLectorTutoria(voice, rate, message => status.textContent = message, reading => {
+  pause.disabled = !reading;
+  stop.disabled = !reading && !followSelections;
+  if (!reading) showPause(false);
+});
+pause.addEventListener('click', () => showPause(lectorTutoria.alternarPausa()));
 function loadVoices() {
   googleVoice = synth?.getVoices().find(item => /^es[-_]ES$/i.test(item.lang) && /google/i.test(item.name));
 }
