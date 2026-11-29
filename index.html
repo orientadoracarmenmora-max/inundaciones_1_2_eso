@@ -870,6 +870,30 @@ function crearLectorTutoria(selector, velocidad, estado, ocupado) {
   .mast .bar-audio button:disabled { opacity: .5; }
 }
 </style>
+<style>
+@media screen and (max-width: 700px) {
+  .bachillerato-preview .nav {
+    grid-template-columns: repeat(3, 44px);
+    justify-content: center;
+    gap: .55rem;
+  }
+  .bachillerato-preview .nav :is(#prev, #next, #home-index) {
+    width: 44px;
+    height: 44px;
+    min-height: 44px;
+    padding: 0;
+    margin: 0;
+    justify-self: center;
+    grid-row: 1;
+    font-size: 1.15rem;
+  }
+  .bachillerato-preview .nav #prev { grid-column: 1; }
+  .bachillerato-preview .nav #home-index { grid-column: 2; }
+  .bachillerato-preview .nav #next { grid-column: 3; }
+  .nav :is(#prev, #next) { display: grid; place-items: center; }
+  .nav .nav-text, .nav-credit { display: none; }
+}
+</style>
 <body class="bachillerato-preview" data-eso>
 <a class="skip" href="#presentacion">Ir a la diapositiva</a>
 <header class="mast">
@@ -4090,14 +4114,14 @@ input[type=&quot;text&quot;] { width: 100%; }
 </main>
 <footer class="nav-shell">
  <nav class="nav" aria-label="Navegación de diapositivas">
-  <button type="button" id="prev" hidden>← Anterior</button>
+  <button type="button" id="prev" aria-label="Anterior" hidden><span aria-hidden="true">←</span> <span class="nav-text">Anterior</span></button>
 
   <button type="button" id="home-index" class="home-index" aria-label="Volver al índice" title="Volver al índice">
    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
     <path d="m3 10 9-7 9 7M5 9v11h14V9M10 20v-6h4v6"/>
    </svg>
   </button>
-  <button type="button" id="next" class="primary">Empezar →</button>
+  <button type="button" id="next" class="primary" aria-label="Empezar"><span class="nav-text">Empezar</span> <span aria-hidden="true">→</span></button>
 
  </nav>
 <p class="nav-credit">Carmen Martínez Mora 2026</p>
@@ -4300,7 +4324,9 @@ function show(index, focus = false) {
   slides.forEach((slide, i) => { slide.hidden = i !== current; });
   previous.disabled = previous.hidden = current === 0;
   next.disabled = current === slides.length - 1;
-  next.textContent = current === 0 ? 'Empezar →' : 'Siguiente →';
+  const nextLabel = current === 0 ? 'Empezar' : 'Siguiente';
+  next.querySelector('.nav-text').textContent = nextLabel;
+  next.setAttribute('aria-label', nextLabel);
   if (jump) jump.value = String(current);
   if (homeIndex) {
     homeIndex.hidden = current < 2;
